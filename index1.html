@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OmniAI Hub — All AI Tools, One Directory</title>
+<style>
+  :root {
+    --bg: #0A0C10;
+    --panel: #111318;
+    --panel-2: #14171D;
+    --border: #262B33;
+    --border-2: #3A4048;
+    --ink: #EDEBE6;
+    --ink-dim: #B7B4AC;
+    --ink-faint: #7C7A74;
+
+    --signal: #FFB454;   --signal-soft: #3A2E1C; --signal-b: rgba(255,180,84,.4);
+    --patch:  #5EEAD4;   --patch-soft:  #173330; --patch-b:  rgba(94,234,212,.4);
+    --purple: #C79BFF;   --purple-soft: #241B33; --purple-b: rgba(199,155,255,.4);
+    --blue:   #7CC4FF;   --blue-soft:   #152233; --blue-b:   rgba(124,196,255,.4);
+    --rose:   #FF9DB0;   --rose-soft:   #331922; --rose-b:   rgba(255,157,176,.4);
+    --green:  #93E6A4;   --green-soft:  #1C331F; --green-b:  rgba(147,230,164,.4);
+    --cyan:   #7FE9F5;   --cyan-soft:   #163134; --cyan-b:   rgba(127,233,245,.4);
+    --orange: #FFA26B;   --orange-soft: #331F14; --orange-b: rgba(255,162,107,.4);
+  }
+  html[data-theme="light"] {
+    --bg: #F6F4EF;
+    --panel: #FFFFFF;
+    --panel-2: #EFEBE2;
+    --border: #DEDACE;
+    --border-2: #C7C1B1;
+    --ink: #1B1A17;
+    --ink-dim: #55524A;
+    --ink-faint: #8B8779;
+
+    --signal-soft: #FFEBC9; --patch-soft: #D3F5EE; --purple-soft: #F0E4FF;
+    --blue-soft: #DEEFFF; --rose-soft: #FFE3E9; --green-soft: #E1F7E5;
+    --cyan-soft: #DFF9FC; --orange-soft: #FFE7D6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    transition: background .2s, color .2s;
+  }
+  .display { font-weight: 700; letter-spacing: -0.02em; }
+  .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+  ::selection { background: var(--signal); color: var(--bg); }
+
+  .theme-switch { display:flex; align-items:center; border:1px solid var(--border); border-radius: 8px; overflow:hidden; background: var(--panel-2); }
+  .theme-opt { display:flex; align-items:center; gap:6px; padding: 9px 12px; font-size: 12.5px; font-weight:600; color: var(--ink-faint); background: transparent; border:none; }
+  .theme-opt.active { color: var(--bg); background: var(--signal); }
+  .theme-opt:not(.active):hover { color: var(--ink); }
+
+  .layout { display: block; min-height: 100vh; }
+
+  /* Top bar (replaces fixed sidebar) */
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding: 16px 40px; border-bottom: 1px solid var(--border); background: var(--panel-2); flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 18px; }
+  .dot { color: var(--signal); }
+  .topbar-actions { display:flex; align-items:center; gap:10px; }
+  .top-btn { display:flex; align-items:center; gap:8px; background: var(--panel-2); border:1px solid var(--border); color: var(--ink); padding: 9px 14px; border-radius: 8px; font-size: 13.5px; font-weight:600; }
+  .top-btn:hover { border-color: var(--border-2); }
+  .top-btn .cat-count-chip { background: var(--signal-soft); color: var(--signal); border-radius: 999px; padding: 1px 8px; font-family: monospace; font-size: 11px; }
+  .top-btn .tray-count-chip { background: var(--signal); color: var(--bg); border-radius: 999px; padding: 1px 8px; font-family: monospace; font-size: 11px; font-weight:700; }
+  .top-btn .tray-count-chip:empty::before { content: "0"; }
+
+  /* Main */
+  .main { background-image: linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px); background-size: 28px 28px; }
+  .hero { border-bottom: 1px solid var(--border); padding: 26px 40px; }
+  .hero-eyebrow { font-family: monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--signal); margin: 0 0 12px; }
+  .hero h1 { font-size: 34px; max-width: 680px; line-height: 1.2; margin: 0; }
+  .hero p { margin: 12px 0 0; color: var(--ink-dim); max-width: 580px; font-size: 15px; }
+
+  .controls { padding: 20px 40px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 16px; position: sticky; top:0; background: rgba(10,12,16,.92); backdrop-filter: blur(6px); z-index: 20; }
+  .search-wrap { position: relative; width: 320px; max-width: 100%; }
+  .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); }
+  #search { width: 100%; background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px 9px 34px; font-size: 14px; color: var(--ink); outline: none; }
+  #search:focus { border-color: var(--signal); }
+  #search::placeholder { color: var(--ink-faint); }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filter-pill { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel-2); color: var(--ink-dim); font-family: monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .filter-pill .swatch { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-faint); }
+  .filter-pill.active { color: var(--bg); font-weight: 700; }
+  .filter-pill:hover:not(.active) { border-color: var(--border-2); color: var(--ink); }
+
+  .active-chan-chip { display:flex; align-items:center; gap:8px; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2); color: var(--ink); font-family: monospace; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .active-chan-chip:hover { border-color: var(--border-2); }
+  .active-chan-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--signal); flex-shrink:0; }
+
+  .directory { padding: 32px 40px; }
+  .dir-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; flex-wrap: wrap; gap:8px;}
+  .dir-head h2 { font-size: 20px; margin: 0; }
+  #count { font-family: monospace; font-size: 12px; color: var(--ink-faint); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+  .empty { border: 1px dashed var(--border); border-radius: 10px; padding: 60px 20px; text-align: center; color: var(--ink-dim); }
+
+  .card { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); overflow: hidden; }
+  .card:hover { border-color: var(--border-2); }
+  .card-body { padding: 18px 20px; flex: 1; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .card-id { display:flex; align-items:center; gap:10px; }
+  .logo-wrap { width: 34px; height: 34px; border-radius: 8px; background: var(--panel-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; }
+  .logo-wrap img { width: 20px; height: 20px; object-fit: contain; }
+  .logo-fallback { display:none; width:100%; height:100%; align-items:center; justify-content:center; font-weight:700; font-size:14px; color: var(--ink-dim); }
+  .card-top h3 { margin: 0; font-size: 15.5px; }
+  .vendor { margin: 1px 0 0; font-size: 11.5px; color: var(--ink-faint); }
+  .badge { flex-shrink: 0; border: 1px solid; border-radius: 4px; padding: 4px 7px; font-family: monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .tagline { margin: 12px 0 0; font-size: 13.5px; font-weight: 600; }
+  .desc { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-dim); line-height: 1.5; }
+  .strengths { list-style: none; margin: 12px 0 0; padding: 0; }
+  .strengths li { display: flex; gap: 8px; font-size: 12px; color: var(--ink-dim); margin-bottom: 6px; }
+  .strengths li::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--ink-faint); margin-top: 5px; flex-shrink: 0; }
+
+  .prompt-toggle { width: 100%; background: none; border: none; border-top: 1px solid var(--border); padding: 11px 20px; display: flex; justify-content: space-between; align-items: center; font-family: monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); }
+  .prompt-toggle:hover { color: var(--ink); }
+  .chevron { transition: transform 0.15s; }
+  .chevron.open { transform: rotate(180deg); }
+  .prompt-panel { display: none; padding: 0 20px 16px; }
+  .prompt-panel.open { display: block; }
+  .prompt-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; margin-top: 10px; }
+  .prompt-item p:first-child { margin: 0 0 4px; font-size: 12px; font-weight: 600; }
+  .prompt-item p:last-child { margin: 0; font-size: 12px; color: var(--ink-dim); font-family: monospace; line-height: 1.5; }
+
+  .card-actions { display:flex; border-top: 1px solid var(--border); }
+  .launch { flex:1; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 13px 14px; background: var(--panel-2); font-size: 13.5px; font-weight: 600; border:none; color: var(--ink); }
+  .launch:hover { background: var(--signal); color: var(--bg); }
+  .launch.is-open { background: var(--signal-soft); color: var(--signal); }
+
+  /* Workflows */
+  .workflows { margin-top: 56px; }
+  .wf-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .wf-head h2 { font-size: 20px; margin: 0; }
+  .wf-tag { font-family: monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); }
+  .workflows > p { color: var(--ink-dim); max-width: 640px; font-size: 14px; margin: 8px 0 28px; }
+  .wf-card { border: 1px solid var(--border); border-radius: 10px; background: var(--panel); padding: 22px; margin-bottom: 20px; }
+  .wf-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-bottom: 18px; }
+  .wf-card-head h3 { margin: 0; font-size: 14px; }
+  .wf-card-head span { font-size: 12px; color: var(--ink-faint); }
+  .wf-steps { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; }
+  .wf-step { min-width: 160px; border: 1px solid var(--patch-b); background: var(--patch-soft); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; }
+  .wf-stage { font-family: monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--patch); }
+  .wf-tool { font-size: 14px; font-weight: 600; margin-top: 3px; }
+  .wf-action { font-size: 12px; color: var(--ink-dim); margin-top: 3px; }
+  .wf-arrow { display: flex; align-items: center; color: var(--ink-faint); font-size: 16px; }
+
+  .foot-note { padding: 8px 40px 40px; font-size: 12px; color: var(--ink-faint); max-width: 700px; }
+
+  /* Full-screen overlays (Channels picker & Open Tabs list) */
+  .overlay { position: fixed; inset: 0; background: var(--bg); z-index: 100; display: flex; flex-direction: column; }
+  .overlay.hidden { display: none; }
+  .overlay-head { display:flex; align-items:center; justify-content:space-between; gap:16px; padding: 20px 40px; border-bottom: 1px solid var(--border); background: var(--panel-2); }
+  .overlay-head h2 { margin:0; font-size: 20px; }
+  .overlay-close { display:flex; align-items:center; gap:8px; background: var(--panel-2); border:1px solid var(--border); color: var(--ink); padding: 9px 14px; border-radius: 8px; font-size: 13.5px; font-weight:600; }
+  .overlay-close:hover { border-color: var(--border-2); }
+  .overlay-body { flex:1; overflow-y:auto; padding: 32px 40px 60px; }
+
+  .cat-full-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 16px; max-width: 1100px; }
+  .cat-full-card { display:flex; flex-direction:column; gap:8px; text-align:left; border:1px solid var(--border); background: var(--panel); border-radius: 12px; padding: 22px; }
+  .cat-full-card:hover { border-color: var(--border-2); }
+  .cat-full-card.active { border-color: var(--signal); background: var(--signal-soft); }
+  .cat-full-card .cat-signal-badge { font-family: monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; padding: 3px 8px; border-radius:4px; border:1px solid; width: fit-content; }
+  .cat-full-card h3 { margin:0; font-size: 17px; }
+  .cat-full-card p { margin:0; font-size: 12.5px; color: var(--ink-faint); font-family: monospace; }
+
+  .tabs-full-list { display:flex; flex-direction:column; gap:10px; max-width: 640px; }
+  .tabs-full-item { display:flex; align-items:center; gap:14px; border:1px solid var(--border); background: var(--panel); border-radius: 10px; padding: 14px 16px; }
+  .tabs-full-item img { width: 28px; height: 28px; border-radius:7px; flex-shrink:0; }
+  .tabs-full-item .tinfo { flex:1; }
+  .tabs-full-item .tinfo .tn { font-size: 14.5px; font-weight:600; }
+  .tabs-full-item .tinfo .tv { font-size: 12px; color: var(--ink-faint); margin-top:1px; }
+  .tabs-full-open { background: var(--signal-soft); border:1px solid var(--signal-b); color: var(--signal); border-radius: 7px; padding: 8px 14px; font-size: 13px; font-weight:600; }
+  .tabs-full-open:hover { background: var(--signal); color: var(--bg); }
+  .tabs-full-x { width:30px; height:30px; border-radius:7px; display:flex; align-items:center; justify-content:center; color: var(--ink-faint); font-size: 17px; flex-shrink:0; }
+  .tabs-full-x:hover { color: var(--ink); background: var(--border-2); }
+  .tabs-full-empty { color: var(--ink-faint); font-size: 14px; }
+
+  @media (max-width: 800px) {
+    .topbar { padding: 14px 20px; }
+    .hero, .controls, .directory { padding-left: 20px; padding-right: 20px; }
+    .hero h1 { font-size: 26px; }
+    .foot-note{ padding: 8px 20px 40px; }
+    .overlay-head, .overlay-body { padding-left: 20px; padding-right: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <div class="topbar">
+    <div class="brand"><span class="dot">&#9679;</span><span class="display">OmniAI Hub</span></div>
+    <div class="topbar-actions">
+      <div class="theme-switch">
+        <button class="theme-opt" id="theme-opt-dark" onclick="setTheme('dark')">&#127769; Dark</button>
+        <button class="theme-opt" id="theme-opt-light" onclick="setTheme('light')">&#9728;&#65039; Light</button>
+      </div>
+      <button class="top-btn" onclick="openOverlay('channels')">
+        <span>&#9776; Channels</span><span class="cat-count-chip">8</span>
+      </button>
+      <button class="top-btn" onclick="openOverlay('tabs')">
+        <span>Open Tabs</span><span class="tray-count-chip" id="tray-count-chip">0</span>
+      </button>
+    </div>
+  </div>
+
+  <main class="main">
+    <header class="hero">
+      <p class="hero-eyebrow">Directory &middot; 50 tools online &middot; 8 channels</p>
+      <h1 class="display">Every AI tool you use, patched into one control room.</h1>
+      <p>Open the <strong>Channels</strong> button up top to jump to a category, or just search below &mdash; then hit Open on any tool. Every launch reuses that tool's own browser tab, so you always land back where you left off.</p>
+    </header>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7C7A74" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search" type="text" placeholder="Search tools, e.g. 'voiceover', 'coding', 'transcription'" />
+      </div>
+      <button class="active-chan-chip" id="active-chan-chip" onclick="openOverlay('channels')"></button>
+    </div>
+
+    <section class="directory">
+      <div class="dir-head">
+        <h2 class="display">Tool Directory</h2>
+        <span id="count" class="mono"></span>
+      </div>
+      <div id="grid" class="grid"></div>
+      <div id="empty" class="empty" style="display:none;">
+        <p>No tools match that search.</p>
+      </div>
+
+      <section class="workflows">
+        <div class="wf-head">
+          <h2 class="display">Workflow Combinations</h2>
+          <span class="wf-tag">Patch bay</span>
+        </div>
+        <p>Route the output of one tool into the input of the next &mdash; each stage inherits the strengths of the last.</p>
+        <div id="workflow-list"></div>
+      </section>
+    </section>
+
+    <p class="foot-note">Each "Open" click reuses that tool's own browser tab &mdash; click it once to launch it, click it again anytime (from here or the Open Tabs list up top) and your browser jumps straight back to that same tab instead of starting a new one.</p>
+  </main>
+</div>
+
+<!-- Full-screen Channels picker -->
+<div class="overlay hidden" id="overlay-channels">
+  <div class="overlay-head">
+    <h2 class="display">Pick a channel</h2>
+    <button class="overlay-close" onclick="closeOverlay('channels')">Close &times;</button>
+  </div>
+  <div class="overlay-body">
+    <div class="cat-full-grid" id="cat-full-grid"></div>
+  </div>
+</div>
+
+<!-- Full-screen Open Tabs list -->
+<div class="overlay hidden" id="overlay-tabs">
+  <div class="overlay-head">
+    <h2 class="display">Open tabs</h2>
+    <button class="overlay-close" onclick="closeOverlay('tabs')">Close &times;</button>
+  </div>
+  <div class="overlay-body">
+    <div class="tabs-full-list" id="tabs-full-list"></div>
+    <p class="tabs-full-empty" id="tabs-full-empty">Nothing open yet — launch a tool from the directory and it'll show up here.</p>
+  </div>
+</div>
+
+<script>
+  var categories = [
+    { id: "Chat",   label: "Chat & Conversational",   signal: "CHT", color: "var(--signal)", bg: "var(--signal-soft)", border: "var(--signal-b)" },
+    { id: "Image",  label: "Image & Visual Design",    signal: "IMG", color: "var(--purple)", bg: "var(--purple-soft)", border: "var(--purple-b)" },
+    { id: "Video",  label: "Video, Animation & Motion",signal: "VID", color: "var(--rose)",   bg: "var(--rose-soft)",   border: "var(--rose-b)" },
+    { id: "Audio",  label: "Audio, Voice & Music",     signal: "AUD", color: "var(--blue)",   bg: "var(--blue-soft)",   border: "var(--blue-b)" },
+    { id: "Productivity", label: "Productivity & Transcription", signal: "PRD", color: "var(--patch)", bg: "var(--patch-soft)", border: "var(--patch-b)" },
+    { id: "Coding", label: "Coding & Development",     signal: "DEV", color: "var(--green)",  bg: "var(--green-soft)",  border: "var(--green-b)" },
+    { id: "Research", label: "Research & Academic Search", signal: "RES", color: "var(--cyan)", bg: "var(--cyan-soft)", border: "var(--cyan-b)" },
+    { id: "Education", label: "Education & Learning",  signal: "EDU", color: "var(--orange)", bg: "var(--orange-soft)", border: "var(--orange-b)" }
+  ];
+
+  function T(id,name,vendor,category,domain,tagline,description,url,strengths,promptTitle,promptText){
+    return { id:id, name:name, vendor:vendor, category:category, domain:domain, tagline:tagline, description:description, url:url, strengths:strengths, prompts:[{title:promptTitle,text:promptText}] };
+  }
+
+  var tools = [
+    T("chatgpt","ChatGPT","OpenAI","Chat","chatgpt.com","General text generation, coding & brainstorming","General-purpose assistant strong at drafting, brainstorming, coding, and iterative problem-solving.","https://chat.openai.com",["Code generation & debugging","Long-form drafting","Custom GPTs & plugins"],"Outline builder","Act as a research editor. Build a structured outline for [topic] with 5 sections, each with 3 supporting subpoints."),
+    T("gemini","Google Gemini","Google DeepMind","Chat","gemini.google.com","Multimodal tasks, research & Workspace integration","Blends text, image, and video understanding with deep Google Search and Workspace integration.","https://gemini.google.com",["Multimodal input (text/image/video)","Google Workspace integration","Real-time grounded search"],"Comparative research","Compare [Option A] and [Option B] across cost, performance, and adoption trends. Cite sources and flag conflicts."),
+    T("claude","Claude","Anthropic","Chat","claude.ai","Advanced reasoning, long document analysis & coding","Reasoning-focused assistant known for nuanced long-form writing and large-context document review.","https://claude.ai",["Long-context document analysis","Careful, nuanced writing","Structured reasoning"],"Structured analysis","Read the attached document and critique: strongest argument, weakest argument, missing evidence, one open question."),
+    T("copilot","Microsoft Copilot","Microsoft","Chat","copilot.microsoft.com","Productivity assistance across Windows & Office","Embedded assistant across Word, Excel, PowerPoint, and Teams for turning prompts into finished files.","https://copilot.microsoft.com",["Native Office document editing","Teams meeting recaps","Excel formula generation"],"Meeting-to-memo","Summarize this meeting transcript into an action-item memo grouped by owner, with due dates inferred from context."),
+    T("perplexity","Perplexity AI","Perplexity","Chat","perplexity.ai","Conversational web search with direct citations","Answer engine that pairs conversational search with cited sources for fast, verifiable research.","https://www.perplexity.ai",["Inline source citations","Focus modes (academic, video)","Fast fact verification"],"Sourced research brief","Research the current state of [topic]. Return 6 key facts, each with its source, and note disputed claims."),
+    T("deepseek","DeepSeek","DeepSeek","Chat","chat.deepseek.com","Advanced open-weight model for logic & coding","Open-weight reasoning model tuned for step-by-step logic, math, and coding tasks at low cost.","https://chat.deepseek.com",["Strong step-by-step reasoning","Open-weight & self-hostable","Efficient at coding tasks"],"Logic walkthrough","Solve [problem] step by step, showing each reasoning step explicitly before giving the final answer."),
+    T("grok","Grok","xAI","Chat","grok.com","Real-time conversational AI tied to social trends","Conversational assistant with live access to X/Twitter trends and real-time event context.","https://grok.com",["Real-time trend awareness","Direct X/Twitter integration","Conversational, less filtered tone"],"Trend digest","Summarize what's currently trending about [topic] on X in the last 24 hours, with the main viewpoints represented."),
+    T("meta-ai","Meta AI","Meta","Chat","meta.ai","Everyday assistance across Meta's social platforms","Assistant built into WhatsApp, Instagram, and Facebook for everyday questions, image generation, and chat.","https://www.meta.ai",["Native in WhatsApp/Instagram/Facebook","Quick image generation","Casual everyday Q&A"],"Caption assistant","Write 3 short, upbeat captions for a photo about [subject], each under 15 words, with matching hashtag ideas."),
+    T("mistral","Mistral Le Chat","Mistral AI","Chat","chat.mistral.ai","European multilingual conversational assistant","Multilingual assistant from Mistral AI, built with a focus on European languages and data practices.","https://chat.mistral.ai",["Strong multilingual support","EU-based data handling","Fast, lightweight responses"],"Multilingual draft","Translate and adapt this message into [language], keeping the tone [formal/casual] and culturally appropriate."),
+    T("character-ai","Character.AI","Character.AI","Chat","character.ai","Interactive AI with customized persona bots","Platform for chatting with or building customized AI personas for roleplay, practice, and entertainment.","https://character.ai",["Custom persona creation","Roleplay & practice conversations","Large library of community bots"],"Persona brief","Design a character persona named [name] with a defined personality, speaking style, and backstory for [purpose]."),
+
+    T("midjourney","Midjourney","Midjourney, Inc.","Image","midjourney.com","High-end cinematic & artistic image generation","High-fidelity image generator favored for its distinctive artistic quality and fine-grained control.","https://www.midjourney.com",["High artistic fidelity","Style-reference consistency","Fine-grained parameters"],"Concept art prompt","[subject], [art style], dramatic rim lighting, intricate detail, cinematic composition, --ar 16:9 --stylize 250"),
+    T("firefly","Adobe Firefly","Adobe","Image","firefly.adobe.com","Commercial-safe generative imagery & graphic tools","Adobe's generative image model built for commercially-safe image generation and generative fill.","https://firefly.adobe.com",["Commercially safe training data","Generative Fill in Photoshop","Text-to-texture effects"],"Product hero image","Generate a product hero image: [product] on [surface], soft studio lighting, shallow depth of field, 4:5 aspect ratio."),
+    T("canva-ai","Canva Magic Suite","Canva","Image","canva.com","Social graphics, posters & design layouts","AI-assisted design suite (Magic Studio) for social posts, brand assets, and quick presentations.","https://www.canva.com/ai",["Magic Design templates","Brand kit consistency","One-click resizing across platforms"],"Social asset set","Generate a 5-post Instagram carousel concept for [topic], each slide with a one-line headline and visual direction."),
+    T("gamma","Gamma AI","Gamma","Image","gamma.app","Automated AI-generated slide decks & presentations","Turns an outline or prompt directly into a formatted deck, document, or webpage.","https://gamma.app",["Prompt-to-deck generation","Auto-layout & theming","One-click webpage publishing"],"Outline-to-deck","Turn this outline into a 10-slide investor pitch deck, one key idea per slide, suggest a chart type where data appears."),
+    T("ms-designer","Microsoft Designer","Microsoft","Image","designer.microsoft.com","Quick visual asset & graphic generation","Text-to-design tool that generates social graphics, invitations, and marketing visuals.","https://designer.microsoft.com",["Text-to-graphic generation","Brand color/style matching","Fast marketing visuals"],"Marketing visual","Design a promotional graphic for [event/product] using a [mood] tone, with space for a headline and CTA."),
+    T("leonardo","Leonardo.ai","Leonardo AI","Image","leonardo.ai","Game asset creation & stylized image generation","Image generation platform tuned for game assets, character concepts, and consistent stylized art.","https://leonardo.ai",["Game-ready asset generation","Fine-tuned style models","Consistent character generation"],"Game asset set","Generate a set of [3] concept variations for a [character/prop] in a [art style] suited for a mobile game."),
+    T("topaz","Topaz Labs","Topaz Labs","Image","topazlabs.com","AI-powered image upscaling, sharpening & denoising","Desktop AI suite for upscaling, sharpening, and restoring low-quality photos and video frames.","https://www.topazlabs.com",["High-quality upscaling","Noise & blur reduction","Batch photo/video restoration"],"Restoration checklist","List the ideal settings to restore a [low-resolution/old/blurry] [photo/video clip] without introducing artifacts."),
+    T("magnific","Magnific AI","Magnific","Image","magnific.ai","Ultra-high-resolution image upscaling & re-texturing","Generative upscaler that adds fine detail and texture while enlarging images far beyond their original size.","https://magnific.ai",["Extreme upscale ratios","Creative re-texturing","Detail-preserving enlargement"],"Upscale brief","Describe the ideal creativity/detail setting to upscale a [portrait/landscape/product] image by [4x] while keeping it realistic."),
+
+    T("runway","Runway","Runway","Video","runwayml.com","Cinematic text-to-video generation & editing","Advanced generative video platform for text-to-video, video-to-video, and professional editing tools.","https://runwayml.com",["Cinematic text-to-video","Green-screen & motion tracking","Advanced video-to-video editing"],"Shot description","Write a cinematic shot prompt for [scene]: camera movement, lighting, mood, and duration in seconds."),
+    T("pika","Pika","Pika Labs","Video","pika.art","Short video animations from text & image prompts","Fast, accessible generator for short animated clips from text or a reference image.","https://pika.art",["Quick text/image-to-video","Simple style controls","Fast iteration cycles"],"Clip prompt","Animate this concept: [subject] doing [action] in a [setting], [camera style], 4-second loop."),
+    T("kling","Kling AI","Kuaishou","Video","klingai.com","High-motion realistic video & action generation","Video model known for handling complex motion, physics, and realistic action sequences.","https://klingai.com",["Realistic complex motion","Longer generated clips","Strong physics consistency"],"Action sequence","Describe a 6-second action shot of [subject] performing [dynamic action], emphasizing motion and physical realism."),
+    T("luma","Luma Dream Machine","Luma AI","Video","lumalabs.ai","Fast video generation from text & images","Rapid video generator for turning text prompts or still images into short motion clips.","https://lumalabs.ai",["Fast generation speed","Image-to-video animation","Smooth camera motion"],"Image animation","Animate this still image with [subtle/dramatic] camera motion and natural environmental movement, [duration]."),
+    T("heygen","HeyGen","HeyGen","Video","heygen.com","Hyper-realistic talking-avatar generation with lip-sync","Creates realistic AI avatars that speak scripted text with natural lip-sync in multiple languages.","https://www.heygen.com",["Realistic talking avatars","Multi-language lip-sync dubbing","Custom avatar cloning"],"Avatar script","Write a 45-second avatar script introducing [topic/product], with a friendly tone and a clear closing call-to-action."),
+    T("capcut","CapCut AI","ByteDance","Video","capcut.com","Automated video editing, auto-captions & effects","Mobile-first video editor with AI auto-captioning, background removal, and template-driven effects.","https://www.capcut.com",["Auto-captions & subtitles","One-tap background removal","Trend-ready templates"],"Edit plan","Plan a 30-second short-form edit for [topic]: hook line, 3 cut points, caption style, and trending audio mood."),
+
+    T("elevenlabs","ElevenLabs","ElevenLabs","Audio","elevenlabs.io","Ultra-realistic text-to-speech & voice cloning","Realistic AI voice generation and cloning platform for narration, dubbing, and voiceover.","https://elevenlabs.io",["Natural-sounding TTS","Voice cloning","Multi-language dubbing"],"Narration pacing","Rewrite this script with natural pauses marked, a [tone] delivery, sentence lengths suited for a 60-second voiceover."),
+    T("suno","Suno","Suno","Audio","suno.com","Full song generation with vocals from text prompts","Generates complete songs, including vocals and instrumentation, from a text description or lyrics.","https://suno.com",["Full vocal + instrumental tracks","Genre & mood control","Fast iteration on song ideas"],"Song brief","Write a song brief for a [genre] track about [theme], including mood, tempo, and a 4-line chorus concept."),
+    T("udio","Udio","Udio","Audio","udio.com","High-quality AI music composition across genres","AI music composer capable of producing polished, genre-accurate tracks from descriptive prompts.","https://www.udio.com",["High production quality","Wide genre range","Prompt-based composition control"],"Composition prompt","Compose a [genre] instrumental with a [mood] feel, building from a quiet intro to a fuller [duration] arrangement."),
+    T("descript","Descript","Descript","Audio","descript.com","Text-based audio/video editing with studio sound","Edit audio and video by editing a text transcript, with AI filler-word removal and voice enhancement.","https://www.descript.com",["Edit media by editing text","Studio Sound noise cleanup","Filler-word removal"],"Edit checklist","List the steps to clean up a raw [podcast/interview] recording: remove fillers, tighten pauses, and balance levels."),
+
+    T("otter","Otter.ai","Otter.ai","Productivity","otter.ai","Automated meeting & lecture recording/transcription","Real-time meeting transcription with automated summaries, speaker identification, and searchable notes.","https://otter.ai",["Live meeting transcription","Speaker identification","Auto-generated summaries"],"Action item extraction","From this transcript, extract all action items with owner and stated deadline. Flag unassigned decisions."),
+    T("fathom","Fathom","Fathom","Productivity","fathom.video","Real-time meeting summarization & note-taking","Records video calls and instantly generates summaries, highlights, and CRM-ready notes.","https://fathom.video",["Real-time call summaries","Highlight clipping","CRM auto-sync"],"Call recap","Summarize this call into: key decisions, open questions, and next steps with owners."),
+    T("fireflies","Fireflies.ai","Fireflies.ai","Productivity","fireflies.ai","Voice transcription & CRM meeting analytics","Transcribes calls and meetings across platforms with searchable analytics and CRM integrations.","https://fireflies.ai",["Cross-platform call transcription","Searchable meeting analytics","CRM & workflow integrations"],"Analytics prompt","From this call transcript, estimate talk-time ratio, sentiment shifts, and the strongest objection raised."),
+    T("notebooklm","NotebookLM","Google","Productivity","notebooklm.google.com","Personalized document analysis & study guide creation","Upload source documents and get an AI notebook that answers questions strictly grounded in your material.","https://notebooklm.google.com",["Source-grounded Q&A","Audio Overview generation","Multi-document synthesis"],"Source synthesis","Using only the uploaded sources, identify where they agree, where they conflict, and one open question none answer."),
+    T("notion-ai","Notion AI","Notion","Productivity","notion.so","Workspace organization, writing & summarization","AI built into Notion for drafting, summarizing pages, and organizing databases and workflows.","https://www.notion.so/product/ai",["In-workspace drafting","Page & database summarization","Autofill for structured databases"],"Page summary","Summarize this page into a 5-bullet executive summary, then list any missing information a reader would need."),
+    T("grammarly","Grammarly AI","Grammarly","Productivity","grammarly.com","Advanced grammar correction & writing tone enhancement","Writing assistant that checks grammar, clarity, and tone across browsers, docs, and email.","https://www.grammarly.com",["Real-time grammar & clarity checks","Tone detection & adjustment","Plagiarism checking"],"Tone rewrite","Rewrite this paragraph to sound more [confident/friendly/formal] while keeping the same meaning and length."),
+    T("zapier-ai","Zapier AI","Zapier","Productivity","zapier.com","Automated workflow & app-to-app integrations","AI-assisted automation platform that connects apps and triggers workflows without manual coding.","https://zapier.com",["No-code app automations","AI-suggested workflow steps","Thousands of app integrations"],"Automation plan","Design an automation: when [trigger event] happens in [app], do [action] in [app], including any filter conditions."),
+
+    T("gh-copilot","GitHub Copilot","GitHub / OpenAI","Coding","github.com","AI pair programmer for auto-completing code","In-editor AI pair programmer that suggests code completions, functions, and tests as you type.","https://github.com/features/copilot",["Inline code completion","Multi-language support","Test & docstring generation"],"Function scaffold","Write a function in [language] that [does X], including type hints/docstring and basic edge-case handling."),
+    T("cursor","Cursor","Anysphere","Coding","cursor.com","AI-first code editor for multi-file development","Code editor built around AI, capable of understanding and editing across an entire codebase at once.","https://www.cursor.com",["Multi-file, whole-repo edits","Chat-driven refactors","Fast inline code generation"],"Refactor request","Refactor [file/module] to [goal, e.g. improve readability], preserving existing behavior and public API."),
+    T("claude-code","Claude Code","Anthropic","Coding","claude.com","Terminal-based developer assistant for engineering tasks","Agentic command-line tool that lets Claude read, write, run, and test code directly in your project.","https://claude.com/claude-code",["Full terminal & file-system access","Multi-step autonomous coding tasks","Git-aware workflows"],"Task delegation","Implement [feature] in this repo: read the relevant files first, make the change, then run the tests."),
+    T("replit","Replit","Replit","Coding","replit.com","Collaborative cloud development environment with AI","Browser-based IDE with an AI agent that can scaffold, build, and deploy full applications.","https://replit.com",["Cloud IDE, no setup required","AI agent app scaffolding","One-click deployment & hosting"],"App scaffold","Scaffold a simple [app type] with [key features], using [framework], ready to run in a cloud IDE."),
+    T("v0","v0 by Vercel","Vercel","Coding","v0.dev","Generative UI component builder using React & Tailwind","Generates React/Tailwind UI components and pages from natural language or design references.","https://v0.dev",["Prompt-to-React-component","Tailwind-based styling","Editable, exportable code"],"Component prompt","Generate a [component type, e.g. pricing table] in React with Tailwind, [number] tiers, responsive on mobile."),
+    T("bolt","Bolt.new","StackBlitz","Coding","bolt.new","Full-stack web development directly in the browser via AI","Browser-based AI builder that generates, runs, and edits full-stack web apps in real time.","https://bolt.new",["Full-stack app generation","Live in-browser preview","Instant dependency installs"],"App brief","Build a full-stack [app type] with [key pages/features], using [framework/backend], with a clean minimal UI."),
+
+    T("consensus","Consensus","Consensus","Research","consensus.app","AI search engine for peer-reviewed scientific papers","Search engine that surfaces and summarizes findings directly from peer-reviewed research papers.","https://consensus.app",["Peer-reviewed paper search","Consensus meter across studies","Plain-language summaries"],"Evidence check","Search for the scientific consensus on [claim]. Summarize the findings and note how many studies agree or disagree."),
+    T("elicit","Elicit","Elicit","Research","elicit.com","Literature review & research paper data extraction","Research assistant that finds relevant papers and extracts structured data like methods and results.","https://elicit.com",["Systematic literature search","Structured data extraction","Study comparison tables"],"Literature scan","Find studies on [research question] and extract: sample size, method, and key finding into a comparison table."),
+    T("scispace","SciSpace","SciSpace","Research","scispace.com","Academic reading assistant for decoding dense papers","Helps researchers read and understand papers by explaining equations, jargon, and dense sections on demand.","https://scispace.com",["In-line paper explanations","Equation & jargon breakdowns","Citation-aware Q&A on PDFs"],"Paper walkthrough","Explain this paper's methodology and equation [X] in plain language, as if to a first-year graduate student."),
+    T("ai-studio","Google AI Studio","Google","Research","aistudio.google.com","Prototyping environment for building with Google models","Developer playground for testing Gemini API prompts, tuning parameters, and prototyping AI features.","https://aistudio.google.com",["System instruction tuning","Function calling prototyping","Free API key generation"],"System prompt draft","Draft a system instruction for an assistant that only answers questions about [domain] and always responds in JSON."),
+    T("hf-chat","Hugging Face Chat","Hugging Face","Research","huggingface.co","Open-source model testing & community chat platform","Free interface for chatting with a wide range of open-source language models side by side.","https://huggingface.co/chat",["Access to many open-source models","Model-to-model comparison","Open, transparent tooling"],"Model comparison","Ask the same [task] to two different open models and compare their answers for accuracy and style."),
+    T("phind","Phind","Phind","Research","phind.com","Developer-focused AI search & debugging engine","Search engine built for developers, pairing web-grounded answers with direct code and debugging help.","https://www.phind.com",["Developer-focused web search","Cited technical answers","Integrated code debugging"],"Debug query","I'm getting [error message] in [language/framework]. Search for the likely cause and a working fix."),
+    T("poe","Poe","Quora","Research","poe.com","Multi-bot aggregation platform to query various models","Single interface for accessing and comparing many different AI chat models and bots in one place.","https://poe.com",["Many models in one interface","Side-by-side bot comparison","Custom bot creation"],"Model bake-off","Send this same prompt to 3 different bots on the platform and compare their answers on accuracy and tone: [prompt]."),
+
+    T("duolingo-max","Duolingo Max","Duolingo","Education","duolingo.com","Gamified AI language learning & conversational practice","Language-learning app with AI-powered conversational practice and detailed grammar explanations.","https://www.duolingo.com",["AI conversational role-play","Explain My Answer feature","Gamified daily practice"],"Practice scenario","Create a beginner [language] conversation scenario about [topic] with 5 exchanges and a vocabulary hint list."),
+    T("khanmigo","Khanmigo","Khan Academy","Education","khanacademy.org","AI-powered personal tutor for students & teachers","Tutoring assistant that guides students through problems with hints rather than direct answers, plus teacher tools.","https://www.khanacademy.org/khan-labs",["Socratic, hint-based tutoring","Subject coverage across K-12","Teacher lesson-planning tools"],"Tutoring prompt","Act as a tutor for a student learning [topic]. Give a hint for [problem] without revealing the final answer.")
+  ];
+
+  var workflows = [
+    { name:"Research \u2192 Pitch Deck \u2192 Voiceover", outcome:"A cited, narrated investor-ready presentation in under an hour.", steps:[["perplexity","Gather cited research & sources"],["chatgpt","Structure the outline"],["gamma","Generate the slide deck"],["elevenlabs","Record AI voiceover narration"]] },
+    { name:"Meeting \u2192 Notes \u2192 Written Brief", outcome:"A polished stakeholder brief generated from a live conversation.", steps:[["otter","Transcribe the live meeting"],["claude","Draft a structured brief"],["copilot","Format & distribute in Word/Teams"]] },
+    { name:"Concept \u2192 Visual \u2192 Social Rollout", outcome:"A full campaign visual set ready to publish.", steps:[["chatgpt","Brainstorm concepts & taglines"],["midjourney","Generate hero artwork"],["firefly","Extend & retouch artwork"],["canva-ai","Assemble final social posts"]] },
+    { name:"Source Docs \u2192 Synthesis \u2192 Presentation", outcome:"A grounded, source-cited presentation from raw documents.", steps:[["notebooklm","Extract key findings"],["gemini","Cross-check against live research"],["gamma","Convert findings into a deck"]] },
+    { name:"Idea \u2192 Prototype \u2192 Deployed App", outcome:"A working web app built and shipped without leaving the browser.", steps:[["v0","Generate the UI components"],["cursor","Wire up app logic"],["claude-code","Test & fix edge cases"],["bolt","Preview & deploy"]] },
+    { name:"Script \u2192 Talking Avatar \u2192 Short Edit", outcome:"A polished short-form video ready to post.", steps:[["chatgpt","Write the script"],["heygen","Generate the talking avatar"],["capcut","Add captions & trim for social"]] }
+  ];
+
+  var toolsById = {};
+  tools.forEach(function(t) { toolsById[t.id] = t; });
+  var catsById = {};
+  categories.forEach(function(c) { catsById[c.id] = c; });
+
+  var state = { query: "", category: "All" };
+
+  function renderCategoryOverlay() {
+    var el = document.getElementById("cat-full-grid");
+    var all = [{ id: "All", label: "All Channels", signal: "ALL", color:"var(--ink)", bg:"var(--panel-2)", border:"var(--border-2)" }].concat(categories);
+    el.innerHTML = all.map(function(c) {
+      var count = c.id === "All" ? tools.length : tools.filter(function(t){ return t.category === c.id; }).length;
+      var active = state.category === c.id;
+      return (
+        '<button class="cat-full-card' + (active ? ' active' : '') + '" data-cat="' + c.id + '">' +
+          '<span class="cat-signal-badge" style="color:' + c.color + ';border-color:' + c.border + '">' + c.signal + '</span>' +
+          '<h3>' + c.label + '</h3>' +
+          '<p>' + count + ' tool' + (count === 1 ? '' : 's') + '</p>' +
+        '</button>'
+      );
+    }).join("");
+    el.querySelectorAll(".cat-full-card").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        setCategory(btn.getAttribute("data-cat"));
+        closeOverlay("channels");
+        document.querySelector(".directory").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
+
+  function updateActiveChip() {
+    var chip = document.getElementById("active-chan-chip");
+    if (!chip) return;
+    var label = state.category === "All" ? "All Channels" : catsById[state.category].label;
+    chip.textContent = label + " — change";
+  }
+
+  function setCategory(cat) {
+    state.category = cat;
+    updateActiveChip();
+    renderGrid();
+  }
+
+  function faviconUrl(domain) {
+    return "https://www.google.com/s2/favicons?sz=128&domain=" + domain;
+  }
+
+  function cardHtml(tool) {
+    var cat = catsById[tool.category];
+    var strengths = tool.strengths.map(function(s) { return '<li>' + s + '</li>'; }).join("");
+    var prompts = tool.prompts.map(function(p) {
+      return '<div class="prompt-item"><p>' + p.title + '</p><p>' + p.text + '</p></div>';
+    }).join("");
+    return (
+      '<div class="card">' +
+        '<div class="card-body">' +
+          '<div class="card-top">' +
+            '<div class="card-id">' +
+              '<span class="logo-wrap"><img src="' + faviconUrl(tool.domain) + '" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';"><span class="logo-fallback">' + tool.name.charAt(0) + '</span></span>' +
+              '<div><h3>' + tool.name + '</h3><p class="vendor">' + tool.vendor + '</p></div>' +
+            '</div>' +
+            '<span class="badge" style="color:' + cat.color + ';border-color:' + cat.border + ';background:' + cat.bg + '">' + cat.signal + '</span>' +
+          '</div>' +
+          '<p class="tagline">' + tool.tagline + '</p>' +
+          '<p class="desc">' + tool.description + '</p>' +
+          '<ul class="strengths">' + strengths + '</ul>' +
+        '</div>' +
+        '<button class="prompt-toggle" data-id="' + tool.id + '">' +
+          '<span>Prompt guide</span>' +
+          '<svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>' +
+        '</button>' +
+        '<div class="prompt-panel" id="panel-' + tool.id + '">' + prompts + '</div>' +
+        '<div class="card-actions">' +
+          '<button class="launch" id="launch-' + tool.id + '" onclick="launchTool(\'' + tool.id + '\')">Open ' + tool.name + ' &#8599;</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderGrid() {
+    var q = state.query.trim().toLowerCase();
+    var filtered = tools.filter(function(t) {
+      var matchesCat = state.category === "All" || t.category === state.category;
+      var haystack = (t.name + " " + t.vendor + " " + t.tagline + " " + t.description + " " + t.strengths.join(" ")).toLowerCase();
+      var matchesQuery = !q || haystack.indexOf(q) !== -1;
+      return matchesCat && matchesQuery;
+    });
+
+    document.getElementById("count").textContent = filtered.length + " of " + tools.length + " shown";
+    var grid = document.getElementById("grid");
+    var empty = document.getElementById("empty");
+
+    if (filtered.length === 0) {
+      grid.style.display = "none";
+      empty.style.display = "block";
+      return;
+    }
+    grid.style.display = "grid";
+    empty.style.display = "none";
+    grid.innerHTML = filtered.map(cardHtml).join("");
+
+    grid.querySelectorAll(".prompt-toggle").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var id = btn.getAttribute("data-id");
+        var panel = document.getElementById("panel-" + id);
+        var chevron = btn.querySelector(".chevron");
+        panel.classList.toggle("open");
+        chevron.classList.toggle("open");
+      });
+    });
+    markOpenButtons();
+  }
+
+  function renderWorkflows() {
+    var el = document.getElementById("workflow-list");
+    el.innerHTML = workflows.map(function(wf) {
+      var steps = wf.steps.map(function(step, i) {
+        var tool = toolsById[step[0]];
+        var arrow = i < wf.steps.length - 1 ? '<div class="wf-arrow">&#8594;</div>' : '';
+        return (
+          '<div class="wf-step">' +
+            '<span class="wf-stage">Stage ' + (i + 1) + '</span>' +
+            '<span class="wf-tool">' + tool.name + '</span>' +
+            '<span class="wf-action">' + step[1] + '</span>' +
+          '</div>' + arrow
+        );
+      }).join("");
+      return (
+        '<div class="wf-card">' +
+          '<div class="wf-card-head"><h3>' + wf.name + '</h3><span>' + wf.outcome + '</span></div>' +
+          '<div class="wf-steps">' + steps + '</div>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  document.getElementById("search").addEventListener("input", function(e) {
+    state.query = e.target.value;
+    renderGrid();
+  });
+
+  /* ---- Real-tab launcher: one button per tool, reuses the same browser tab ---- */
+  // Each tool gets its own fixed window.open() target name. Opening it again
+  // re-navigates/focuses that same real tab instead of spawning a new one —
+  // that's what makes "go to tool A, then B, then back to A" land on the
+  // exact tab you left, with the browser's own history and state intact.
+  var openTools = []; // ids the user has launched this session, most recent last
+
+  function launchTool(id) {
+    var tool = toolsById[id];
+    window.open(tool.url, "omni-" + id);
+    if (openTools.indexOf(id) === -1) openTools.push(id);
+    else { openTools = openTools.filter(function(t){ return t !== id; }); openTools.push(id); }
+    renderTray();
+    markOpenButtons();
+  }
+
+  function removeFromTray(id, evt) {
+    if (evt) evt.stopPropagation();
+    openTools = openTools.filter(function(t) { return t !== id; });
+    renderTray();
+    markOpenButtons();
+  }
+
+  function renderTray() {
+    var chip = document.getElementById("tray-count-chip");
+    var list = document.getElementById("tabs-full-list");
+    var empty = document.getElementById("tabs-full-empty");
+    chip.textContent = openTools.length;
+
+    if (!openTools.length) {
+      list.innerHTML = "";
+      empty.style.display = "block";
+      return;
+    }
+    empty.style.display = "none";
+    // most recently opened first
+    var ordered = openTools.slice().reverse();
+    list.innerHTML = ordered.map(function(id) {
+      var tool = toolsById[id];
+      return (
+        '<div class="tabs-full-item">' +
+          '<img src="' + faviconUrl(tool.domain) + '" alt="" onerror="this.style.visibility=\'hidden\';">' +
+          '<div class="tinfo"><div class="tn">' + tool.name + '</div><div class="tv">' + tool.vendor + '</div></div>' +
+          '<button class="tabs-full-open" onclick="launchTool(\'' + id + '\')">Open &#8599;</button>' +
+          '<span class="tabs-full-x" onclick="removeFromTray(\'' + id + '\', event)">&times;</span>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  function markOpenButtons() {
+    tools.forEach(function(t) {
+      var btn = document.getElementById("launch-" + t.id);
+      if (!btn) return;
+      var isOpen = openTools.indexOf(t.id) !== -1;
+      btn.classList.toggle("is-open", isOpen);
+      btn.innerHTML = isOpen ? ("Back to " + t.name + " &#8599;") : ("Open " + t.name + " &#8599;");
+    });
+  }
+
+  function setTheme(mode) {
+    document.documentElement.setAttribute("data-theme", mode);
+    document.getElementById("theme-opt-dark").classList.toggle("active", mode === "dark");
+    document.getElementById("theme-opt-light").classList.toggle("active", mode === "light");
+  }
+
+  function openOverlay(which) {
+    if (which === "channels") renderCategoryOverlay();
+    document.getElementById("overlay-" + which).classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+  function closeOverlay(which) {
+    document.getElementById("overlay-" + which).classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+
+  renderCategoryOverlay();
+  updateActiveChip();
+  renderGrid();
+  renderWorkflows();
+  renderTray();
+  setTheme("dark");
+</script>
+</body>
+</html>
